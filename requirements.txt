@@ -1,0 +1,9 @@
+playwright
+beautifulsoup4
+streamlit
+jinja2
+pytest
+pandas
+pillow
+pytesseract
+anthropic
