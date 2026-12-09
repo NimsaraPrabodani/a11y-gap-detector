@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Accessibility report</title>
+<style>
+ body{font-family:system-ui,sans-serif;max-width:960px;margin:2rem auto;padding:0 1rem;color:#1a1a1a}
+ .score{font-size:2rem;font-weight:700} table{border-collapse:collapse} td,th{border:1px solid #ccc;padding:4px 10px}
+ .issue{border-left:5px solid #999;padding:.5rem 1rem;margin:1rem 0;background:#fafafa}
+ .critical{border-color:#b91c1c}.serious{border-color:#d97706}.moderate{border-color:#2563eb}
+ .badge{font-size:.75rem;background:#eee;padding:2px 6px;border-radius:4px;margin-left:6px}
+ pre{background:#f1f5f9;padding:.6rem;overflow-x:auto;white-space:pre-wrap}.warn{color:#92400e}
+</style></head><body>
+<h1>Accessibility report</h1>
+<p>Source: {{ res.source }}</p>
+<p class="score">{{ res.overall }} / 100 · Grade {{ res.grade }}</p>
+<table><tr><th>Category</th><th>Score</th></tr>
+{% for c, s in res.categories.items() %}<tr><td>{{ c }}</td><td>{{ s }}</td></tr>{% endfor %}</table>
+{% if shot %}<h2>Issues on the page</h2><img src="data:image/png;base64,{{ shot }}" alt="Page screenshot with numbered issue boxes" style="max-width:100%">{% endif %}
+<h2>Issues</h2>
+{% for i in res.issues %}
+<section class="issue {{ i.severity }}">
+ <h3>#{{ i.number }} {{ i.rule }} <span class="badge">{{ i.severity }}</span>
+ {% if i.status == 'review' %}<span class="badge">needs manual review</span>{% endif %}</h3>
+ <p>{{ i.message }} <small>(WCAG {{ i.wcag }}, source: {{ i.source }})</small></p>
+ {% if i.explanation %}<p><b>Why it matters:</b> {{ i.explanation }}</p>{% endif %}
+ <pre>{{ i.html }}</pre>
+ {% if i.fix_status == 'verified' %}<p><b>Suggested fix (re-checked, passes):</b></p><pre>{{ i.fix }}</pre>
+ {% elif i.fix_status == 'unverified' %}<p class="warn">A fix was drafted but did not pass the re-check, so it is not shown (unverified).</p>{% endif %}
+</section>
+{% endfor %}
+<p><small>Only automatically testable rules were checked. This score is not a full WCAG conformance result.</small></p>
+</body></html>

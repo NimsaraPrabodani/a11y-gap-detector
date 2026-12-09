@@ -1,0 +1,12 @@
+[
+  {"rule": "low-contrast",  "needle": "Light grey"},
+  {"rule": "missing-alt",   "needle": "<img"},
+  {"rule": "missing-label", "needle": "placeholder=\"Email\""},
+  {"rule": "small-target",  "needle": "<button"},
+  {"rule": "empty-button",  "needle": "<button"},
+  {"rule": "empty-link",    "needle": "<a "},
+  {"rule": "missing-lang",  "needle": null},
+  {"rule": "missing-title", "needle": null},
+  {"rule": "h1-count",      "needle": null},
+  {"rule": "heading-skip",  "needle": "<h5"}
+]

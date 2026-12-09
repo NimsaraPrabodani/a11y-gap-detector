@@ -21,10 +21,12 @@ def check_contrast(d):
         need = 3.0 if large else 4.5
         r = ratio(e["fg"], e["bg"])
         if r < need:
-            issues.append(_issue("contrast", "low-contrast", "1.4.3",
-                                 "critical" if r < 3 else "serious", e,
-                                 f"Contrast {r:.2f}:1 is below the required {need}:1 "
-                                 f"for {'large' if large else 'normal'} text."))
+            iss = _issue("contrast", "low-contrast", "1.4.3",
+                         "critical" if r < 3 else "serious", e,
+                         f"Contrast {r:.2f}:1 is below the required {need}:1 "
+                         f"for {'large' if large else 'normal'} text.")
+            iss.meta = {"bg": "rgb({:.0f},{:.0f},{:.0f})".format(*e["bg"][:3])}
+            issues.append(iss)
     return checked, issues
 
 
@@ -96,7 +98,8 @@ def check_other(d):
         checked += 1
         if not e["name"]:
             kind = "empty-link" if e["tag"] == "a" else "empty-button"
-            issues.append(_issue("other", kind, "4.1.2", "serious", e, f"{kind.replace('-', ' ').capitalize()}: no text or accessible name."))
+            issues.append(_issue("other", kind, "4.1.2", "serious", e,
+                                 f"{kind.replace('-', ' ').capitalize()}: no text or accessible name."))
     return checked, issues
 
 

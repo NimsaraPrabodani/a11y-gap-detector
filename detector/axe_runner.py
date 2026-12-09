@@ -18,6 +18,14 @@ AXE_MAP = {
     "html-has-lang": ("other", "missing-lang"),
     "document-title": ("other", "missing-title"),
 }
+AXE_WCAG = {
+    "color-contrast": "1.4.3", "image-alt": "1.1.1", "input-image-alt": "1.1.1",
+    "label": "1.3.1 / 3.3.2", "select-name": "1.3.1 / 4.1.2", "target-size": "2.5.8",
+    "heading-order": "1.3.1", "page-has-heading-one": "1.3.1", "empty-heading": "1.3.1",
+    "link-name": "4.1.2 / 2.4.4", "button-name": "4.1.2", "html-has-lang": "3.1.1",
+    "document-title": "2.4.2",
+}
+STRIP_ID = re.compile(r' data-a11y-id="\d+"')
 SEV = {"critical": "critical", "serious": "serious", "moderate": "moderate", "minor": "moderate"}
 
 AXE_JS = """() => axe.run(document, {runOnly: {type: 'tag',
@@ -29,7 +37,8 @@ def run_axe(page) -> list[Issue]:
     try:
         page.add_script_tag(path=str(HERE / "axe.min.js"))
         res = page.evaluate(AXE_JS)
-    except Exception:       # some sites block script injection
+    except Exception as e:  # some sites block script injection (CSP)
+        print(f"[axe] skipped: {str(e).splitlines()[0]}")
         return []
     out = []
     for v in res["violations"]:
@@ -43,19 +52,34 @@ def run_axe(page) -> list[Issue]:
                 eid = page.evaluate(ID_JS, node["target"][0])
             if eid in ("0", "1"):      # <html>/<head> => treat as page-level
                 eid = None
-            out.append(Issue(category=cat, rule=rule, wcag="axe:" + v["id"],
-                             severity=SEV.get(node.get("impact"), "moderate"),
-                             message=v["help"], html=node["html"][:300], element_id=eid,
+            out.append(Issue(category=cat, rule=rule, wcag=AXE_WCAG.get(v["id"], v["id"]),
+                             severity=SEV.get(node.get("impact") or v.get("impact"), "moderate"),
+                             message=v["help"], html=STRIP_ID.sub("", node["html"])[:300], element_id=eid,
                              bbox=get_bbox(page, eid) if eid else None, source="axe"))
     return out
 
 
-def merge(ours: list[Issue], axe: list[Issue]):
-    seen = {(i.rule, i.element_id) for i in ours if i.status == "fail"}
+def merge(ours, axe):
+
+    axe_keys = {(a.rule, a.element_id) for a in axe}
+
+    for i in ours:
+        if (i.rule, i.element_id) in axe_keys:
+            i.meta["axe"] = True
+
+    seen = {
+        (i.rule, i.element_id)
+        for i in ours
+        if i.status == "fail"
+    }
+
     extra = []
+
     for a in axe:
         key = (a.rule, a.element_id)
+
         if key not in seen:
             seen.add(key)
             extra.append(a)
+
     return extra

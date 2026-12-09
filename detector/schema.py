@@ -1,4 +1,5 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+
 
 @dataclass
 class Issue:
@@ -13,6 +14,7 @@ class Issue:
     status: str = "fail"            # fail | review (needs manual review)
     source: str = "custom"          # custom | axe
     number: int = 0
-    explanation: str = ""           # filled by AI layer (Part 2)
+    explanation: str = ""           # filled by AI layer
     fix: str = ""
     fix_status: str = "none"        # none | verified | unverified
+    meta: dict = field(default_factory=dict)
