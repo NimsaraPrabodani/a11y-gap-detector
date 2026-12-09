@@ -1,9 +1,13 @@
 .venv/
+.venv-*/
 __pycache__/
 *.pyc
 .env
 .DS_Store
 .pytest_cache/
-.agents
-.claude
-.venv-1
+.agents/
+.claude/
+lh.json
+node_modules/
+frontend/dist/
+.github

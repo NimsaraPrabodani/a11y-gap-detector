@@ -1,6 +1,6 @@
 def _lin(c: float) -> float:
     c /= 255
-    return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
 
 def luminance(rgb) -> float:
     r, g, b = rgb[:3]

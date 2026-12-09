@@ -1,9 +1,12 @@
 playwright
 beautifulsoup4
-streamlit
+fastapi
+uvicorn
+python-multipart
 jinja2
 pytest
-pandas
+httpx
 pillow
 pytesseract
-anthropic
+google-genai
+python-dotenv
