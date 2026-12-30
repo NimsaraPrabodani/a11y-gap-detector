@@ -1,0 +1,9 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root { height: 100%; }
+body { @apply bg-page text-navy-900 antialiased; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+
+/* visible keyboard focus everywhere */
+:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
